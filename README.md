@@ -39,6 +39,12 @@ Ollama was chosen do to it's open source nature making it free to use. Better re
 └── README.md
 ```
 
+## Future Improvements
+With more time I'd make this easily deployable via docker. I would also focus on improving the usability of the dashboard allowing for more robust patient information to be inputted and improving the amount of context we can pass to the LLM. I might also add functionality for uploading a JSON file with many patients so that a reviewer can click through the AI suggestions and when they approve or reject them it will move onto the next one.
+
+## Estimated time spent
+I think around 5-6 hours is a decent estimate. I had a big project due monday so I spent less time than I would've liked over the weekend on it
+
 ## Getting Started
 
 ### Prerequisites
