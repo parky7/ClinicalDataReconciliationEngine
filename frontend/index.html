@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Data Reconciliation Engine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold text-gray-900">Clinical Data Reconciliation</h1>
+                </div>
+                <div class="flex items-center">
+                    <span id="api-status" class="text-sm text-gray-500">Checking API...</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        <!-- Tab Navigation -->
+        <div class="mb-6 border-b border-gray-200">
+            <nav class="flex space-x-8" aria-label="Tabs">
+                <button id="tab-reconcile" class="tab-btn border-blue-500 text-blue-600 border-b-2 py-3 px-1 text-sm font-medium" onclick="switchTab('reconcile')">
+                    Medication Reconciliation
+                </button>
+                <button id="tab-validate" class="tab-btn border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 py-3 px-1 text-sm font-medium" onclick="switchTab('validate')">
+                    Data Quality Validation
+                </button>
+            </nav>
+        </div>
+
+        <!-- ==================== RECONCILIATION TAB ==================== -->
+        <div id="panel-reconcile">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-900">Medication Reconciliation</h2>
+                <p class="mt-2 text-gray-600">Enter patient information and conflicting medication records to reconcile</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <!-- Patient Input Form -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900">Patient Information</h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <form id="reconcile-form" class="space-y-5">
+                            <div class="space-y-3">
+                                <h4 class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Patient Context</h4>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="patient-age" class="block text-sm font-medium text-gray-700">Age</label>
+                                        <input type="number" id="patient-age" name="patient-age" min="0" max="130"
+                                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                                            placeholder="e.g. 67">
+                                    </div>
+                                    <div>
+                                        <label for="egfr" class="block text-sm font-medium text-gray-700">eGFR</label>
+                                        <input type="number" id="egfr" name="egfr" min="0"
+                                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                                            placeholder="e.g. 45">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="conditions" class="block text-sm font-medium text-gray-700">Medical Conditions <span class="text-gray-400 font-normal">(comma-separated)</span></label>
+                                    <input type="text" id="conditions" name="conditions"
+                                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                                        placeholder="e.g. Type 2 Diabetes, Hypertension">
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <h4 class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Medication Sources</h4>
+
+                                <div class="border border-gray-200 rounded-md p-3 space-y-2">
+                                    <p class="text-xs font-medium text-gray-500">Source 1</p>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-700">System</label>
+                                            <input type="text" id="source1-system" class="mt-1 block w-full px-2 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. Hospital EHR">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-700">Reliability</label>
+                                            <select id="source1-reliability" class="mt-1 block w-full px-2 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                                <option value="high">High</option>
+                                                <option value="medium">Medium</option>
+                                                <option value="low">Low</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-700">Medication & Dosage</label>
+                                        <input type="text" id="source1-medication" class="mt-1 block w-full px-2 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. Metformin 1000mg twice daily">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-700">Last Updated</label>
+                                        <input type="date" id="source1-date" class="mt-1 block w-full px-2 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                </div>
+
+                                <div class="border border-gray-200 rounded-md p-3 space-y-2">
+                                    <p class="text-xs font-medium text-gray-500">Source 2</p>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-700">System</label>
+                                            <input type="text" id="source2-system" class="mt-1 block w-full px-2 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. Primary Care">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-700">Reliability</label>
+                                            <select id="source2-reliability" class="mt-1 block w-full px-2 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                                <option value="high">High</option>
+                                                <option value="medium">Medium</option>
+                                                <option value="low">Low</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-700">Medication & Dosage</label>
+                                        <input type="text" id="source2-medication" class="mt-1 block w-full px-2 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. Metformin 500mg twice daily">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-700">Last Updated</label>
+                                        <input type="date" id="source2-date" class="mt-1 block w-full px-2 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                </div>
+
+                                <div class="border border-gray-200 rounded-md p-3 space-y-2">
+                                    <p class="text-xs font-medium text-gray-500">Source 3 <span class="text-gray-400">(optional)</span></p>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-700">System</label>
+                                            <input type="text" id="source3-system" class="mt-1 block w-full px-2 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. Pharmacy">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-700">Reliability</label>
+                                            <select id="source3-reliability" class="mt-1 block w-full px-2 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                                <option value="high">High</option>
+                                                <option value="medium" selected>Medium</option>
+                                                <option value="low">Low</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-700">Medication & Dosage</label>
+                                        <input type="text" id="source3-medication" class="mt-1 block w-full px-2 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. Metformin 1000mg daily">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-700">Last Updated</label>
+                                        <input type="date" id="source3-date" class="mt-1 block w-full px-2 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors duration-200 font-medium">
+                                Reconcile Medications
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Reconciliation Result -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900">Reconciliation Result</h3>
+                    </div>
+                    <div id="reconcile-result" class="px-6 py-4 text-center text-gray-400">
+                        Submit patient information to see the reconciliation result.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== VALIDATION TAB ==================== -->
+        <div id="panel-validate" class="hidden">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-900">Data Quality Validation</h2>
+                <p class="mt-2 text-gray-600">Enter a medical record to check for completeness, accuracy, and clinical plausibility</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <!-- Validation Input Form -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900">Medical Record</h3>
+                    </div>
+                    <div class="px-6 py-4">
+                        <form id="validate-form" class="space-y-5">
+                            <div class="space-y-3">
+                                <h4 class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Demographics</h4>
+                                <div class="grid grid-cols-3 gap-3">
+                                    <div>
+                                        <label for="v-name" class="block text-sm font-medium text-gray-700">Name</label>
+                                        <input type="text" id="v-name" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. John Doe">
+                                    </div>
+                                    <div>
+                                        <label for="v-dob" class="block text-sm font-medium text-gray-700">Date of Birth</label>
+                                        <input type="date" id="v-dob" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    <div>
+                                        <label for="v-gender" class="block text-sm font-medium text-gray-700">Gender</label>
+                                        <select id="v-gender" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                            <option value="">Select</option>
+                                            <option value="M">Male</option>
+                                            <option value="F">Female</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <h4 class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Clinical Data</h4>
+                                <div>
+                                    <label for="v-conditions" class="block text-sm font-medium text-gray-700">Conditions <span class="text-gray-400 font-normal">(comma-separated)</span></label>
+                                    <input type="text" id="v-conditions" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. Type 2 Diabetes, Hypertension">
+                                </div>
+                                <div>
+                                    <label for="v-medications" class="block text-sm font-medium text-gray-700">Medications <span class="text-gray-400 font-normal">(comma-separated)</span></label>
+                                    <input type="text" id="v-medications" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. Metformin 500mg, Lisinopril 10mg">
+                                </div>
+                                <div>
+                                    <label for="v-allergies" class="block text-sm font-medium text-gray-700">Allergies <span class="text-gray-400 font-normal">(comma-separated, leave blank if none)</span></label>
+                                    <input type="text" id="v-allergies" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. Penicillin, Sulfa">
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <h4 class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Vital Signs</h4>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="v-bp" class="block text-sm font-medium text-gray-700">Blood Pressure</label>
+                                        <input type="text" id="v-bp" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. 120/80">
+                                    </div>
+                                    <div>
+                                        <label for="v-hr" class="block text-sm font-medium text-gray-700">Heart Rate</label>
+                                        <input type="number" id="v-hr" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. 72">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="v-last-updated" class="block text-sm font-medium text-gray-700">Record Last Updated</label>
+                                <input type="date" id="v-last-updated" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+
+                            <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors duration-200 font-medium">
+                                Validate Record
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Validation Result -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-medium text-gray-900">Validation Result</h3>
+                    </div>
+                    <div id="validate-result" class="px-6 py-4 text-center text-gray-400">
+                        Submit a medical record to see the quality analysis.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alert Messages -->
+        <div id="alert-container" class="mt-6"></div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
